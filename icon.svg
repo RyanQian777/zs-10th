@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#262019"/>
+      <stop offset="100%" stop-color="#110F0D"/>
+    </radialGradient>
+    <linearGradient id="gd" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B8843B"/>
+      <stop offset="50%" stop-color="#F1D498"/>
+      <stop offset="100%" stop-color="#A8742B"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#bg)"/>
+  <rect x="12" y="12" width="156" height="156" rx="30" fill="none" stroke="url(#gd)" stroke-width="2" stroke-opacity="0.72"/>
+  <circle cx="90" cy="90" r="54" fill="none" stroke="url(#gd)" stroke-width="1.5" stroke-opacity="0.45"/>
+  <text x="90" y="103" text-anchor="middle" fill="url(#gd)" font-family="Songti SC, Noto Serif SC, Georgia, serif" font-size="44" font-weight="700" letter-spacing="4">拾年</text>
+</svg>

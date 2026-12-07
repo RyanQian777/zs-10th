@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="拾年相册" />
+  <meta name="theme-color" content="#12100E" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>拾年 · 专属私密纪念馆</title>
+  <script src="./tw.js"></script>
+  <style>
+    :root {
+      --background: #FAF7F2;
+      --foreground: #1F1B18;
+      --card: #FFFFFF;
+      --card-border: #E8DFD3;
+      --border: #E6DDD0;
+      --muted-foreground: #6B6158;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0E0D0C;
+        --foreground: #F5EFE6;
+        --card: #181614;
+        --card-border: #2C2722;
+        --border: #2B2621;
+        --muted-foreground: #A69C90;
+      }
+    }
+
+    .font-serif-editorial {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "PingFang SC", Georgia, serif;
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #b8843b 0%, #e0b872 50%, #a97631 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gold-border {
+      border-color: rgba(200, 149, 72, 0.38);
+    }
+    .gold-bg-soft {
+      background-color: rgba(200, 149, 72, 0.11);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #c28e42 0%, #d8aa62 55%, #b37d32 100%);
+      color: #ffffff;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes kenBurnsIn {
+      0% { transform: scale(1.0) translate3d(0, 0, 0); }
+      100% { transform: scale(1.075) translate3d(-1.2%, -0.8%, 0); }
+    }
+    @keyframes kenBurnsOut {
+      0% { transform: scale(1.075) translate3d(1%, -0.5%, 0); }
+      100% { transform: scale(1.0) translate3d(0, 0, 0); }
+    }
+    .kb-in { animation: kenBurnsIn 8s ease-out forwards; }
+    .kb-out { animation: kenBurnsOut 8s ease-out forwards; }
+    .kb-paused { animation-play-state: paused !important; }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .flight-arc {
+      stroke-dasharray: 5 5;
+      animation: dashFlow 2.6s linear infinite;
+    }
+
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBar 0.85s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.22s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.44s; }
+
+    .compare-stage {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .compare-before {
+      clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+    }
+    .compare-divider {
+      left: var(--split, 50%);
+    }
+    .compare-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      z-index: 20;
+      margin: 0;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.45s ease-out both; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+    }
+  
+    /* Lock screen luxury styling (zero personal info) */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 22%, #262019 0%, #141210 58%, #0B0A09 100%);
+      color: #F6EFE3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #lockScreen.fade-out {
+      opacity: 0;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(24, 21, 18, 0.86);
+      border: 1px solid rgba(212, 168, 95, 0.36);
+      border-radius: 28px;
+      padding: 36px 28px 30px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 190, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      text-align: center;
+    }
+    .lock-crest {
+      width: 66px;
+      height: 66px;
+      border-radius: 9999px;
+      margin: 0 auto 18px auto;
+      border: 1.5px solid rgba(226, 188, 118, 0.65);
+      background: radial-gradient(circle, rgba(200, 149, 72, 0.18), rgba(200, 149, 72, 0.04));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #F0D296;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake { animation: shakeX 0.36s ease; }
+  </style>
+</head>
+<body class="m-0 p-0 min-h-screen" style="background:#12100E;">
+  <!-- Persistent top-level audio element blessed synchronously on unlock tap for iOS Safari -->
+  <audio id="studioBgm" loop playsinline preload="auto"></audio>
+
+  <!-- Private Lock Screen -->
+  <div id="lockScreen">
+    <div id="lockCard" class="lock-card">
+      <div class="lock-crest">拾年</div>
+      <div style="font-size:11px;letter-spacing:0.28em;color:rgba(232,199,138,0.75);text-transform:uppercase;">
+        PRIVATE GALLERY · 专属私密纪念馆
+      </div>
+      <h1 class="font-serif-editorial" style="font-size:30px;font-weight:700;letter-spacing:0.2em;color:#F6E3BE;margin:10px 0 6px 0;padding-left:0.2em;">
+        拾 年 记 忆
+      </h1>
+      <p style="font-size:13px;color:rgba(232,220,202,0.68);line-height:1.65;margin-bottom:24px;">
+        这是一份仅对家人开放的加密时光纪念册<br/>输入专属口令即可开启画面与钢琴弦乐
+      </p>
+
+      <form id="unlockForm" onsubmit="handleUnlock(event)" style="text-align:left;">
+        <div style="position:relative;margin-bottom:14px;">
+          <input id="passInput" type="password" inputmode="numeric" autocomplete="off" spellcheck="false"
+            placeholder="请输入专属口令"
+            style="width:100%;height:48px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(212,168,95,0.34);color:#FFF7EA;font-size:16px;letter-spacing:0.22em;padding:0 46px 0 16px;outline:none;text-align:center;" />
+          <button type="button" id="toggleEyeBtn" onclick="togglePassVisibility()" aria-label="显示或隐藏口令"
+            style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px;border:none;background:transparent;color:rgba(235,208,158,0.72);cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <svg id="eyeSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:rgba(232,220,202,0.68);margin-bottom:18px;cursor:pointer;user-select:none;">
+          <input id="rememberCheck" type="checkbox" checked style="accent-color:#C89548;width:15px;height:15px;" />
+          <span>在本机记住解锁状态（下次免输入）</span>
+        </label>
+
+        <button id="unlockBtn" type="submit"
+          class="gold-btn"
+          style="width:100%;height:48px;border-radius:9999px;border:none;font-size:15px;font-weight:600;letter-spacing:0.12em;cursor:pointer;box-shadow:0 10px 26px rgba(186,133,56,0.34);display:flex;align-items:center;justify-content:center;gap:8px;">
+          <span id="unlockBtnText">✨ 开启十年纪念馆</span>
+        </button>
+
+        <div id="lockError" style="min-height:20px;margin-top:12px;text-align:center;font-size:12.5px;color:#F87171;"></div>
+
+        <!-- Subtle preload progress bar -->
+        <div id="preloadWrap" style="margin-top:10px;text-align:center;">
+          <div style="width:100%;height:3px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:6px;">
+            <div id="preloadBar" style="width:8%;height:100%;background:linear-gradient(90deg,#B8843B,#F1D498);transition:width 0.25s ease;"></div>
+          </div>
+          <div id="preloadText" style="font-size:11px;color:rgba(232,220,202,0.52);letter-spacing:0.06em;">正在预加载加密纪念馆...</div>
+        </div>
+      </form>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07);font-size:11px;color:rgba(232,220,202,0.42);">
+        端到端 AES-256-GCM 本地解密 · 🎵 含定制钢琴弦乐配乐
+      </div>
+    </div>
+  </div>
+
+  <!-- Decrypted Album Mount Container -->
+  <div id="albumRoot" class="hidden"></div>
+
+  <script>
+    const SAVED_PASS_KEY = "zs_10th_saved_pass_v1";
+    // 44-byte valid silent WAV for synchronous iOS Safari <audio> gesture blessing
+    const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+    let encBufferPromise = null;
+    let cachedEncBytes = null;
+    let isUnlocking = false;
+
+    function updateProgress(pct, msg) {
+      const bar = document.getElementById("preloadBar");
+      const txt = document.getElementById("preloadText");
+      if (bar) bar.style.width = Math.max(5, Math.min(100, pct)) + "%";
+      if (txt) txt.textContent = msg;
+    }
+
+    async function fetchEncryptedBundle() {
+      if (cachedEncBytes) return cachedEncBytes;
+      if (encBufferPromise) return encBufferPromise;
+      encBufferPromise = (async () => {
+        const res = await fetch("./album.enc", { cache: "force-cache" });
+        if (!res.ok) throw new Error("网络加载失败 (" + res.status + ")，请刷新重试");
+        const total = Number(res.headers.get("Content-Length") || 0);
+        if (res.body && res.body.getReader && total > 0) {
+          const reader = res.body.getReader();
+          const chunks = [];
+          let loaded = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            loaded += value.byteLength;
+            const pct = Math.round((loaded / total) * 100);
+            updateProgress(pct, pct >= 100 ? "加密纪念馆已就绪 ✓" : ("正在预加载加密纪念馆... " + pct + "%"));
+          }
+          const out = new Uint8Array(loaded);
+          let off = 0;
+          for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+          cachedEncBytes = out;
+          return out;
+        } else {
+          const ab = await res.arrayBuffer();
+          updateProgress(100, "加密纪念馆已就绪 ✓");
+          cachedEncBytes = new Uint8Array(ab);
+          return cachedEncBytes;
+        }
+      })();
+      try {
+        return await encBufferPromise;
+      } catch (e) {
+        encBufferPromise = null;
+        throw e;
+      }
+    }
+
+    function togglePassVisibility() {
+      const inp = document.getElementById("passInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function base64ToBlob(b64, mime) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const arr = new Uint8Array(len);
+      for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function decryptBundle(encBytes, passphrase) {
+      if (encBytes.byteLength < 60) throw new Error("文件损坏");
+      const magic = String.fromCharCode(encBytes[0], encBytes[1], encBytes[2], encBytes[3]);
+      if (magic !== "ZS10") throw new Error("数据格式异常");
+      const dv = new DataView(encBytes.buffer, encBytes.byteOffset, encBytes.byteLength);
+      const iters = dv.getUint32(4, false);
+      const salt = encBytes.subarray(8, 24);
+      const iv = encBytes.subarray(24, 36);
+      const ciphertext = encBytes.subarray(36);
+
+      const te = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw", te.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: iters, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        aesKey,
+        ciphertext
+      );
+      const td = new TextDecoder("utf-8");
+      return JSON.parse(td.decode(plainBuf));
+    }
+
+    function primeAudioSynchronously() {
+      try {
+        const audio = document.getElementById("studioBgm");
+        if (!audio) return;
+        audio.src = SILENT_WAV;
+        audio.volume = 0.01;
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch {}
+    }
+
+    async function performUnlock(passphrase, fromUserGesture) {
+      if (isUnlocking) return;
+      isUnlocking = true;
+      const errEl = document.getElementById("lockError");
+      const btnText = document.getElementById("unlockBtnText");
+      const btn = document.getElementById("unlockBtn");
+      errEl.textContent = "";
+      btn.disabled = true;
+      btnText.textContent = "正在解密十年记忆...";
+
+      // Bless <audio> synchronously inside user tap BEFORE any await!
+      if (fromUserGesture) primeAudioSynchronously();
+
+      try {
+        const encBytes = await fetchEncryptedBundle();
+        const payload = await decryptBundle(encBytes, passphrase.trim());
+
+        // Persist on device if requested
+        try {
+          const remember = document.getElementById("rememberCheck");
+          if (remember && remember.checked) {
+            localStorage.setItem(SAVED_PASS_KEY, passphrase.trim());
+          } else if (fromUserGesture) {
+            localStorage.removeItem(SAVED_PASS_KEY);
+          }
+        } catch {}
+
+        // Prepare real studio Grand Piano + Strings MP3 blob URL
+        if (payload.bgmBase64) {
+          const mp3Blob = base64ToBlob(payload.bgmBase64, "audio/mpeg");
+          window.__STUDIO_BGM_URL__ = URL.createObjectURL(mp3Blob);
+          const audio = document.getElementById("studioBgm");
+          if (audio) {
+            audio.src = window.__STUDIO_BGM_URL__;
+            audio.volume = 0.78;
+            if (fromUserGesture) {
+              audio.play().catch(() => {});
+            }
+          }
+        }
+        window.__AUTO_PLAY_MUSIC__ = true;
+
+        // Mount full interactive album into top-level document
+        document.title = payload.title || "拾年 · 纪念电子相册";
+        document.body.style.background = "";
+        document.body.className = payload.bodyClass;
+
+        const root = document.getElementById("albumRoot");
+        root.innerHTML = payload.bodyHtml;
+        root.classList.remove("hidden");
+
+        // Inject & run album JS in global scope
+        const sc = document.createElement("script");
+        sc.textContent = payload.scriptCode;
+        document.body.appendChild(sc);
+
+        // Fade out lock screen smoothly
+        const lock = document.getElementById("lockScreen");
+        lock.classList.add("fade-out");
+        setTimeout(() => { lock.style.display = "none"; }, 560);
+        window.scrollTo(0, 0);
+      } catch (err) {
+        isUnlocking = false;
+        btn.disabled = false;
+        btnText.textContent = "✨ 开启十年纪念馆";
+        if (!fromUserGesture) {
+          try { localStorage.removeItem(SAVED_PASS_KEY); } catch {}
+        }
+        const card = document.getElementById("lockCard");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+        errEl.textContent = (err && err.message && err.message.includes("网络"))
+          ? err.message
+          : "口令不正确，请重新输入";
+        const inp = document.getElementById("passInput");
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function handleUnlock(e) {
+      e.preventDefault();
+      const val = (document.getElementById("passInput").value || "").trim();
+      if (!val) {
+        document.getElementById("lockError").textContent = "请先输入专属口令";
+        return;
+      }
+      performUnlock(val, true);
+    }
+
+    window.lockAlbum = function() {
+      try { localStorage.removeItem(SAVED_PASS_KEY); } catch {}
+      location.reload();
+    };
+
+    // Start preloading album.enc silently on page open!
+    window.addEventListener("DOMContentLoaded", () => {
+      fetchEncryptedBundle().then(() => {
+        // Auto-unlock smoothly if previously remembered on this device
+        try {
+          const saved = localStorage.getItem(SAVED_PASS_KEY);
+          if (saved) {
+            performUnlock(saved, false);
+          }
+        } catch {}
+      }).catch(err => {
+        updateProgress(0, err.message || "加载稍慢，点击按钮重试");
+      });
+    });
+  </script>
+</body>
+</html>
